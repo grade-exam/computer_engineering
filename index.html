@@ -50,6 +50,8 @@ aside{position:sticky;top:18px}
 label{display:block;font-size:.86rem;font-weight:500;margin-bottom:4px;color:#334155}
 input,select{width:100%;font:inherit;padding:9px 11px;margin-bottom:14px;border:1px solid #cfd8e3;border-radius:8px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
 input:focus,select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 3px rgba(31,79,216,.15)}
+.row3{display:grid;grid-template-columns:1fr 1.7fr 1.1fr;gap:8px;margin-bottom:14px}
+.row3 select{margin:0;padding:9px 6px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#eef1f6;border-radius:9px;padding:3px;margin-bottom:18px}
 .seg label{margin:0;text-align:center;padding:7px 4px;border-radius:7px;cursor:pointer;font-size:.88rem;font-weight:500;color:var(--muted)}
@@ -147,8 +149,8 @@ footer{margin:34px 0 44px;color:var(--muted);font-size:.84rem;display:flex;flex-
         <select id="subject" name="subject"></select>
         <label for="type">نوع الامتحان</label>
         <select id="type" name="type"></select>
-        <label for="date" id="dateLabel">تاريخ الامتحان</label>
-        <input type="date" id="date" name="date">
+        <label for="dd" id="dateLabel">تاريخ الامتحان</label>
+        <div class="row3"><select id="dd" aria-label="اليوم"></select><select id="dm" aria-label="الشهر"></select><select id="dy" aria-label="السنة"></select></div>
         <div id="scoreBox" hidden>
           <div class="row">
             <div><label for="score">الدرجة</label><input type="number" id="score" name="score" min="0" step="any"></div>
@@ -277,6 +279,13 @@ const kpi = (ic, label, val, sub) =>
 
 $("#subject").innerHTML = SUBJECTS.map(s => `<option>${s}</option>`).join("");
 $("#type").innerHTML = Object.keys(TYPES).map(s => `<option>${s}</option>`).join("");
+// التاريخ: ثلاث قوائم عربية بدل خانة التاريخ الافتراضية
+const MONTHS = ["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"];
+const opt = (v, t) => `<option value="${v}">${t}</option>`;
+const THIS_YEAR = new Date().getFullYear();
+$("#dd").innerHTML = opt("", "اليوم") + Array.from({length: 31}, (_, i) => opt(i + 1, i + 1)).join("");
+$("#dm").innerHTML = opt("", "الشهر") + MONTHS.map((m, i) => opt(i + 1, m)).join("");
+$("#dy").innerHTML = opt("", "السنة") + [THIS_YEAR - 1, THIS_YEAR, THIS_YEAR + 1, THIS_YEAR + 2].map(y => opt(y, y)).join("");
 $("#today").textContent = new Date().toLocaleDateString(L, {weekday:"long", day:"numeric", month:"long", year:"numeric"});
 
 function render(){
@@ -417,7 +426,13 @@ form.addEventListener("change", ev => { if (ev.target.name === "mode") syncMode(
 form.addEventListener("submit", ev => {
   ev.preventDefault();
   const f = new FormData(form), msg = $("#msg"), g = mode() === "graded";
-  const date = f.get("date");
+  const dv = [$("#dd").value, $("#dm").value, $("#dy").value];
+  let date = "";
+  if (dv.some(Boolean)) {
+    const [d, m, y] = dv.map(Number), t = new Date(y, m - 1, d);
+    if (!dv.every(Boolean) || t.getMonth() !== m - 1 || t.getDate() !== d) { msg.textContent = "اختار اليوم والشهر والسنة بشكل صحيح."; msg.hidden = false; return; }
+    date = y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  }
   let score = null, max = TYPES[f.get("type")] || 100;
   msg.hidden = true;
   if (g) {
