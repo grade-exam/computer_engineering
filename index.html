@@ -280,11 +280,10 @@ const kpi = (ic, label, val, sub) =>
 $("#subject").innerHTML = SUBJECTS.map(s => `<option>${s}</option>`).join("");
 $("#type").innerHTML = Object.keys(TYPES).map(s => `<option>${s}</option>`).join("");
 // التاريخ: ثلاث قوائم عربية بدل خانة التاريخ الافتراضية
-const MONTHS = ["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"];
 const opt = (v, t) => `<option value="${v}">${t}</option>`;
 const THIS_YEAR = new Date().getFullYear();
 $("#dd").innerHTML = opt("", "اليوم") + Array.from({length: 31}, (_, i) => opt(i + 1, i + 1)).join("");
-$("#dm").innerHTML = opt("", "الشهر") + MONTHS.map((m, i) => opt(i + 1, m)).join("");
+$("#dm").innerHTML = opt("", "الشهر") + Array.from({length: 12}, (_, i) => opt(i + 1, i + 1)).join("");
 $("#dy").innerHTML = opt("", "السنة") + [THIS_YEAR - 1, THIS_YEAR, THIS_YEAR + 1, THIS_YEAR + 2].map(y => opt(y, y)).join("");
 $("#today").textContent = new Date().toLocaleDateString(L, {weekday:"long", day:"numeric", month:"long", year:"numeric"});
 
