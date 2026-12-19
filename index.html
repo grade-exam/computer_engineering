@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>درجاتي | متابعة الدرجات والامتحانات</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#0f1b2d;--muted:#64748b;--line:#e3e8ef;--pri:#1f4fd8;--pri2:#173bb0;--soft:#eaf0ff;--ok:#16794a;--okbg:#e6f4ec;--warn:#b45309;--warnbg:#fef3e2;--bad:#c0262d;--badbg:#fdecec;--sh:0 1px 2px rgba(15,27,45,.05),0 6px 18px rgba(15,27,45,.05)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+/* الشريط العلوي */
+.nav{background:#0b1f3a;color:#fff}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem}
+.brand i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--pri)}
+.brand .ic{width:19px;height:19px}
+.inst{background:#fff;color:var(--pri);padding:6px 14px;font-size:.85rem}
+.inst:hover{background:#eaf0ff}
+.today{color:#a9bbd2;font-size:.88rem}
+.head{padding:26px 0 18px}
+.head h1{margin:0;font-size:1.55rem;font-weight:700}
+.head p{margin:2px 0 0;color:var(--muted)}
+/* بطاقات */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh)}
+.pad{padding:22px}
+h2{margin:0;font-size:1.05rem;font-weight:600}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.ch small{color:var(--muted)}
+/* مؤشرات */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.kpi{display:flex;gap:14px;align-items:center;padding:18px}
+.kpi .ico{display:grid;place-items:center;width:44px;height:44px;border-radius:11px;background:var(--soft);color:var(--pri)}
+.kpi small{display:block;color:var(--muted);font-size:.84rem;line-height:1.3}
+.kpi b{display:block;font-size:1.4rem;font-weight:700;line-height:1.35}
+.kpi em{font-style:normal;font-size:.8rem;color:var(--muted)}
+/* التخطيط */
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:start}
+aside{position:sticky;top:18px}
+.stack{display:grid;gap:22px}
+/* النموذج */
+label{display:block;font-size:.86rem;font-weight:500;margin-bottom:4px;color:#334155}
+input,select{width:100%;font:inherit;padding:9px 11px;margin-bottom:14px;border:1px solid #cfd8e3;border-radius:8px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 3px rgba(31,79,216,.15)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#eef1f6;border-radius:9px;padding:3px;margin-bottom:18px}
+.seg label{margin:0;text-align:center;padding:7px 4px;border-radius:7px;cursor:pointer;font-size:.88rem;font-weight:500;color:var(--muted)}
+.seg input{position:absolute;opacity:0;width:0;margin:0}
+.seg label:has(input:checked){background:#fff;color:var(--pri);box-shadow:0 1px 3px rgba(15,27,45,.12)}
+.seg label:has(input:focus-visible){outline:3px solid rgba(31,79,216,.35)}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;background:var(--pri);color:#fff;transition:background .15s}
+button:hover{background:var(--pri2)}
+button:focus-visible{outline:3px solid rgba(31,79,216,.35);outline-offset:2px}
+.full{width:100%}
+button.ghost{background:transparent;color:var(--muted);padding:5px 9px;font-weight:500;font-size:.84rem}
+button.ghost:hover{background:#eef1f6;color:var(--ink)}
+button.soft{background:var(--soft);color:var(--pri);padding:6px 12px;font-size:.86rem}
+button.soft:hover{background:#dbe5ff}
+button.danger{background:var(--bad);color:#fff}
+.hint{font-size:.82rem;color:var(--muted);margin:-4px 0 14px}
+.err{color:var(--bad);font-size:.85rem;margin:0 0 12px}
+/* الامتحانات القادمة */
+.up{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 14px;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line)}
+.up:last-child{border-bottom:0}
+.tile{width:52px;height:56px;border-radius:10px;background:#eef1f6;display:grid;place-items:center;align-content:center;line-height:1.15}
+.tile b{font-size:1.35rem}
+.tile span{font-size:.75rem;color:var(--muted)}
+.tile.bad{background:var(--badbg);color:var(--bad)}.tile.bad span{color:var(--bad)}
+.tile.warn{background:var(--warnbg);color:var(--warn)}.tile.warn span{color:var(--warn)}
+.info b{display:block;font-weight:600}
+.info span{color:var(--muted);font-size:.86rem}
+.badge{font-size:.8rem;font-weight:600;padding:3px 11px;border-radius:99px;background:#eef1f6;color:var(--muted);white-space:nowrap}
+.badge.bad{background:var(--badbg);color:var(--bad)}
+.badge.warn{background:var(--warnbg);color:var(--warn)}
+.acts{display:flex;gap:2px}
+.edit{grid-column:1/-1;display:flex;gap:8px;align-items:center;background:#f7f9fc;border-radius:9px;padding:10px 12px}
+.edit input{margin:0;width:90px;padding:7px 9px}
+.edit .err{margin:0;flex-basis:100%}
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 20px;color:var(--muted);text-align:center}
+.empty .ic{width:34px;height:34px;color:#b6c2d2}
+/* المواد */
+.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.sub .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px 12px}
+.sub h3{margin:0;font-size:1.05rem;font-weight:600}
+.sub small{color:var(--muted);font-size:.82rem}
+.ring{--p:0;--c:var(--muted);width:62px;height:62px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#e8edf3 0);display:grid;place-items:center;flex-shrink:0}
+.ring::before{content:"";grid-area:1/1;width:48px;height:48px;border-radius:50%;background:#fff}
+.ring span{grid-area:1/1;z-index:1;font-size:.82rem;font-weight:700;color:var(--c)}
+.ring.ok{--c:var(--ok)}.ring.bad{--c:var(--bad)}
+.sub ul{list-style:none;margin:0;padding:0 20px 12px}
+.sub li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
+.chip{background:#eef1f6;border-radius:6px;padding:1px 9px;font-size:.8rem;font-weight:500;min-width:62px;text-align:center}
+.sub li .s{flex:1}
+.sub li .s b{font-weight:700}
+.remind{display:flex;gap:12px;align-items:center;background:var(--warnbg);color:#7a3d06;border:1px solid #f5d9a8;border-radius:12px;padding:12px 18px;margin-bottom:18px}
+.remind[hidden],.tip[hidden]{display:none}
+.tip{margin:0;padding:10px 22px;background:#f7f9fc;border-bottom:1px solid var(--line);color:var(--muted);font-size:.84rem}
+.saei{display:flex;justify-content:space-between;align-items:center;margin:0 20px 8px;padding:8px 12px;background:#f7f9fc;border-radius:8px;font-size:.9rem}
+.saei b{font-size:1.05rem}
+.g{display:inline-block;padding:0 9px;border-radius:6px}
+.g.bad{background:var(--badbg);color:var(--bad)}
+.g.warn{background:#fef3c7;color:#92600a}
+.g.ok{background:var(--okbg);color:var(--ok)}
+.sub li .d{color:var(--muted);font-size:.78rem}
+.none{padding:4px 20px 18px;margin:0;color:var(--muted);font-size:.88rem}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 14px}
+.sec span{color:var(--muted);font-size:.85rem}
+.bk{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+#bkmsg{color:var(--ok);font-weight:500}
+footer{margin:34px 0 44px;color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static}.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.up{grid-template-columns:auto 1fr}.up .badge,.up .acts{grid-column:2}.today{display:none}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <div class="brand"><i><svg class="ic" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg></i>درجاتي</div>
+  <div style="display:flex;gap:12px;align-items:center"><span class="today" id="today"></span><button class="inst" id="inst" hidden>تثبيت التطبيق</button></div>
+</div></nav>
+
+<main class="wrap">
+  <div class="head">
+    <h1>لوحة المتابعة</h1>
+    <p>درجاتك وامتحاناتك القادمة بمكان واحد.</p>
+  </div>
+
+  <div class="remind" id="remind" hidden></div>
+  <section class="kpis" id="stats" aria-label="ملخص"></section>
+
+  <div class="layout">
+    <aside class="card pad">
+      <h2 style="margin-bottom:16px">إضافة جديد</h2>
+      <form id="form">
+        <div class="seg" role="radiogroup" aria-label="نوع الإدخال">
+          <label><input type="radio" name="mode" value="upcoming" checked>امتحان قادم</label>
+          <label><input type="radio" name="mode" value="graded">درجة مسجلة</label>
+        </div>
+        <label for="subject">المادة</label>
+        <select id="subject" name="subject"></select>
+        <label for="type">نوع الامتحان</label>
+        <select id="type" name="type"></select>
+        <label for="date" id="dateLabel">تاريخ الامتحان</label>
+        <input type="date" id="date" name="date">
+        <div id="scoreBox" hidden>
+          <div class="row">
+            <div><label for="score">الدرجة</label><input type="number" id="score" name="score" min="0" step="any"></div>
+            <div><label for="max">من</label><input type="number" id="max" name="max" min="1" step="any" value="100"></div>
+          </div>
+        </div>
+        <p class="hint" id="modeHint"></p>
+        <p class="err" id="msg" hidden></p>
+        <button type="submit" class="full" id="submitBtn">إضافة الامتحان</button>
+      </form>
+    </aside>
+
+    <div class="stack">
+      <section class="card">
+        <div class="ch"><div><h2>الامتحانات القادمة</h2><small id="upCount"></small></div><span id="icsBox"></span></div>
+        <p class="tip" id="icsNote" hidden>اضغط "إضافة الكل للتقويم" وافتح الملف اللي ينزل، فيجيك تذكير من تقويم الموبايل الساعة 6 مساءً قبل كل موعد بيوم.</p>
+        <div id="upcoming"></div>
+      </section>
+
+      <section>
+        <div class="sec"><h2>درجات المواد</h2><span>النجاح من 50%</span></div>
+        <div class="subjects" id="subjects"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <span>البيانات محفوظة بمتصفح هذا الجهاز فقط، وإذا مسحت بيانات المتصفح تنمسح معها.</span>
+    <span class="bk">
+      <button class="ghost" data-act="export">تصدير نسخة احتياطية</button>
+      <button class="ghost" data-act="import">استيراد نسخة</button>
+      <input type="file" id="imp" accept=".json,application/json" hidden>
+      <span id="bkmsg" role="status"></span>
+    </span>
+    <span id="resetBox"></span>
+  </footer>
+</main>
+
+<script>
+// عدّل أسماء المواد وأنواع الامتحانات (ودرجتها الكاملة) من هنا
+const SUBJECTS = ["تصاميم رقمية","تحليلات هندسية","إشارات ونظم","اتصالات","إلكترونيك","جرائم","برمجة شيئية"];
+const TYPES = {"ميد":10,"كوز":10,"كلاس":5,"هوموورك":5,"سمنر":10,"عملي":10,"النهائي":50};
+const KEY = "grades-tracker-v1";
+
+const IC = {
+  avg:  '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  done: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+  cal:  '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  bell: '<path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+const icon = n => `<svg class="ic" viewBox="0 0 24 24">${IC[n]}</svg>`;
+const $ = s => document.querySelector(s);
+let exams = load();
+let editing = null;
+let pending = null;
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(exams)); } catch(e){} }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function todayStr(){ return new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function days(d){
+  const t = new Date(), a = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const [y,m,dd] = d.split("-").map(Number);
+  return Math.round((new Date(y, m-1, dd) - a) / 864e5);
+}
+const L = "ar-IQ-u-nu-latn";
+const dt = d => new Date(d + "T00:00:00");
+const fmtShort = d => dt(d).toLocaleDateString(L, {day:"numeric", month:"short"});
+const pct = e => e.score / e.max * 100;
+// لون درجة النهائي (من 50): أقل من 14 أحمر، من 14 إلى أقل من 25 أصفر، من 25 إلى 50 أخضر
+const band = v => v < 14 ? "bad" : v < 25 ? "warn" : "ok";
+function gc(e){ return e.type === "النهائي" ? band(e.score / e.max * 50) : ""; }
+const SAEI_MAX = Object.entries(TYPES).filter(([k]) => k !== "النهائي").reduce((t,[,v]) => t + v, 0);
+const r1 = n => Math.round(n * 10) / 10;
+function when(n){
+  if (n < 0) return {t: "فات موعده", c: "warn"};
+  if (n === 0) return {t: "اليوم", c: "bad"};
+  if (n === 1) return {t: "باجر", c: "bad"};
+  return {t: "بعد " + n + " يوم", c: n <= 3 ? "bad" : n <= 7 ? "warn" : ""};
+}
+function subjectAvg(s){
+  const g = exams.filter(e => e.subject === s && e.score != null);
+  return g.length ? g.reduce((t,e) => t + pct(e), 0) / g.length : null;
+}
+// ملف تقويم (.ics): تذكير الساعة 6 مساءً قبل الموعد بيوم
+function ics(list){
+  const pad = n => String(n).padStart(2, "0");
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const ev = list.map(e => {
+    const nx = new Date(dt(e.date).getTime() + 864e5);
+    const end = nx.getFullYear() + pad(nx.getMonth() + 1) + pad(nx.getDate());
+    return ["BEGIN:VEVENT", "UID:" + e.id + "@grades", "DTSTAMP:" + stamp,
+      "DTSTART;VALUE=DATE:" + e.date.replace(/-/g, ""), "DTEND;VALUE=DATE:" + end,
+      "SUMMARY:" + e.type + " - " + e.subject,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:تذكير: باجر " + e.type + " " + e.subject, "TRIGGER:-PT6H", "END:VALARM",
+      "END:VEVENT"].join("\r\n");
+  });
+  return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//grades//AR\r\nCALSCALE:GREGORIAN\r\n" + ev.join("\r\n") + "\r\nEND:VCALENDAR\r\n";
+}
+function download(list, name){
+  if (!list.length) return;
+  const url = URL.createObjectURL(new Blob([ics(list)], {type: "text/calendar;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+// سلم بولونيا: المجموع من 100 (السعي 50 + النهائي 50)
+const BOLOGNA = [[90,"A","امتياز","ok"],[80,"B","جيد جداً","ok"],[70,"C","جيد","ok"],[60,"D","متوسط","warn"],[50,"E","مقبول","warn"],[0,"F","راسب","bad"]];
+function panel(g){
+  const cw = g.filter(e => e.type !== "النهائي"), fin = g.find(e => e.type === "النهائي");
+  if (!cw.length && !fin) return "";
+  const sm = r1(cw.reduce((t,e) => t + e.score, 0));
+  let h = `<div class="saei"><span>مجموع السعي</span><span><b class="g ${band(sm)}">${sm}</b> / ${SAEI_MAX}</span></div>`;
+  if (fin) {
+    const t = r1(sm + fin.score / fin.max * 50), b = BOLOGNA.find(x => t >= x[0]);
+    h += `<div class="saei"><span>الدرجة النهائية</span><span><b>${t}</b> / 100 <b class="g ${b[3]}">${b[1]} · ${b[2]}</b></span></div>`;
+  } else {
+    const need = r1(50 - sm);
+    h += `<div class="saei"><span>تحتاج بالنهائي للنجاح (50)</span><span>${need > 50 ? "ما يكفي النهائي لحاله" : `<b>${Math.max(0, need)}</b> / 50`}</span></div>`;
+  }
+  return h;
+}
+const kpi = (ic, label, val, sub) =>
+  `<div class="card kpi"><div class="ico">${icon(ic)}</div><div><small>${label}</small><b>${val}</b>${sub ? `<em>${sub}</em>` : ""}</div></div>`;
+
+$("#subject").innerHTML = SUBJECTS.map(s => `<option>${s}</option>`).join("");
+$("#type").innerHTML = Object.keys(TYPES).map(s => `<option>${s}</option>`).join("");
+$("#today").textContent = new Date().toLocaleDateString(L, {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+
+function render(){
+  const graded = exams.filter(e => e.score != null);
+  const upcoming = exams.filter(e => e.score == null).sort((a,b) => a.date.localeCompare(b.date));
+  const avgs = SUBJECTS.map(subjectAvg).filter(a => a !== null);
+  const overall = avgs.length ? r1(avgs.reduce((t,a) => t + a, 0) / avgs.length) + "%" : "—";
+  const coming = upcoming.filter(e => days(e.date) >= 0);
+  const next = coming[0];
+
+  $("#stats").innerHTML =
+    kpi("avg", "المعدل العام", overall, avgs.length ? "من " + avgs.length + " مواد" : "") +
+    kpi("done", "درجات مسجلة", graded.length, "") +
+    kpi("cal", "امتحانات قادمة", coming.length, "") +
+    kpi("clock", "الأقرب", next ? next.subject : "—", next ? when(days(next.date)).t : "");
+
+  $("#upCount").textContent = upcoming.length ? upcoming.length + " امتحان" : "";
+  const soon = coming.filter(e => days(e.date) <= 1), rm = $("#remind");
+  if (soon.length) {
+    const part = n => { const l = soon.filter(e => days(e.date) === n); return l.length ? (n ? "باجر" : "اليوم") + ": " + l.map(e => e.subject + " (" + e.type + ")").join("، ") : ""; };
+    rm.innerHTML = icon("bell") + "<div><b>تذكير</b><br>" + [part(0), part(1)].filter(Boolean).join(" · ") + "</div>";
+    rm.hidden = false;
+  } else rm.hidden = true;
+  $("#icsBox").innerHTML = coming.length ? `<button class="soft" data-act="icsall">إضافة الكل للتقويم</button>` : "";
+  $("#icsNote").hidden = !coming.length;
+  $("#upcoming").innerHTML = upcoming.length ? upcoming.map(e => {
+    const n = days(e.date), w = when(n), d = dt(e.date);
+    const acts = editing === e.id ? "" :
+      `<div class="acts"><button class="soft" data-act="edit" data-id="${e.id}">أدخل الدرجة</button>
+       <button class="ghost" data-act="ics" data-id="${e.id}">تذكير</button>
+       <button class="ghost" data-act="del" data-id="${e.id}">${pending === e.id ? "تأكيد الحذف" : "حذف"}</button></div>`;
+    const edit = editing === e.id
+      ? `<div class="edit">
+           <input class="sc" type="number" min="0" step="any" placeholder="الدرجة" aria-label="الدرجة">
+           <span>من</span>
+           <input class="mx" type="number" min="1" step="any" value="${e.max}" aria-label="الدرجة الكاملة">
+           <button data-act="save" data-id="${e.id}" style="padding:7px 16px">حفظ</button>
+           <button class="ghost" data-act="cancel">إلغاء</button>
+           <p class="err" hidden>الدرجة لازم تكون بين 0 والدرجة الكاملة.</p>
+         </div>` : "";
+    return `<div class="up" data-item>
+      <div class="tile ${w.c}"><b>${d.getDate()}</b><span>${d.toLocaleDateString(L, {month:"short"})}</span></div>
+      <div class="info"><b>${e.subject}</b><span>${e.type} · من ${r1(e.max)} · ${d.toLocaleDateString(L, {weekday:"long"})}</span></div>
+      <span class="badge ${w.c}">${w.t}</span>${acts}${edit}</div>`;
+  }).join("") : `<div class="empty">${icon("cal")}<b>ماكو امتحانات قادمة</b><span>أضف امتحان من النموذج حتى يظهر هنا.</span></div>`;
+
+  $("#subjects").innerHTML = SUBJECTS.map(s => {
+    const g = exams.filter(e => e.subject === s && e.score != null).sort((a,b) => b.date.localeCompare(a.date));
+    const up = exams.filter(e => e.subject === s && e.score == null).length;
+    const a = subjectAvg(s);
+    const cw = g.filter(e => e.type !== "النهائي");
+    const sm = r1(cw.reduce((t,e) => t + e.score, 0));
+    const c = a === null ? "" : a >= 50 ? "ok" : "bad";
+    return `<article class="card sub">
+      <div class="top"><div><h3>${s}</h3><small>${g.length} درجة${up ? " · " + up + " قادم" : ""}</small></div>
+        <div class="ring ${c}" style="--p:${a === null ? 0 : Math.min(a,100)}"><span>${a === null ? "—" : r1(a) + "%"}</span></div></div>
+      ${panel(g)}
+      ${g.length ? `<ul>${g.map(e => `<li><span class="chip">${e.type}</span>
+        <span class="s"><b class="g ${gc(e)}">${r1(e.score)}</b> / ${r1(e.max)}</span><span class="d">${fmtShort(e.date)}</span>
+        <button class="ghost" data-act="del" data-id="${e.id}" aria-label="حذف">${pending === e.id ? "تأكيد" : "×"}</button></li>`).join("")}</ul>`
+      : `<p class="none">ماكو درجات مسجلة لهذي المادة.</p>`}
+    </article>`;
+  }).join("");
+
+  $("#resetBox").innerHTML = exams.length
+    ? `<button class="${pending === "reset" ? "danger" : "ghost"}" data-act="reset">${pending === "reset" ? "اضغط مرة ثانية لمسح كل شي" : "مسح كل البيانات"}</button>` : "";
+}
+
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act === "del") {
+    if (pending === id) { exams = exams.filter(e => e.id !== id); pending = null; save(); } else pending = id;
+  } else if (act === "edit") { editing = id; pending = null; }
+  else if (act === "cancel") { editing = null; }
+  else if (act === "save") {
+    const li = b.closest("[data-item]");
+    const sc = parseFloat(li.querySelector(".sc").value), mx = parseFloat(li.querySelector(".mx").value);
+    const e = exams.find(x => x.id === id);
+    if (e && sc >= 0 && mx > 0 && sc <= mx) { e.score = sc; e.max = mx; editing = null; save(); }
+    else { li.querySelector(".err").hidden = false; return; }
+  } else if (act === "export") {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(exams, null, 1)], {type: "application/json"}));
+    const a = document.createElement("a");
+    a.href = url; a.download = "grades-backup.json"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $("#bkmsg").textContent = "نزل ملف النسخة الاحتياطية."; return;
+  } else if (act === "import") {
+    $("#imp").click(); return;
+  } else if (act === "ics") {
+    const e = exams.find(x => x.id === id); if (e) download([e], "exam-reminder.ics"); return;
+  } else if (act === "icsall") {
+    download(exams.filter(e => e.score == null && days(e.date) >= 0), "exam-reminders.ics"); return;
+  } else if (act === "reset") {
+    if (pending === "reset") { exams = []; pending = null; save(); } else pending = "reset";
+  }
+  render();
+});
+
+$("#imp").addEventListener("change", ev => {
+  const file = ev.target.files[0], out = $("#bkmsg");
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const arr = JSON.parse(r.result);
+      if (!Array.isArray(arr)) throw new Error("bad");
+      let n = 0;
+      arr.forEach(x => {
+        const ok = x && typeof x.id === "string" && SUBJECTS.includes(x.subject) && typeof x.type === "string"
+          && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && typeof x.max === "number" && x.max > 0
+          && (x.score === null || (typeof x.score === "number" && x.score >= 0 && x.score <= x.max));
+        if (ok && !exams.some(e => e.id === x.id)) { exams.push({id: x.id, subject: x.subject, type: x.type, date: x.date, score: x.score, max: x.max}); n++; }
+      });
+      save(); render();
+      out.textContent = "تم استرجاع " + n + " عنصر.";
+    } catch (e) { out.textContent = "الملف غير صالح."; }
+  };
+  r.readAsText(file);
+  ev.target.value = "";
+});
+
+const form = $("#form");
+const mode = () => form.elements.mode.value;
+function syncMax(){ form.elements.max.value = TYPES[form.elements.type.value] || 100; }
+function syncMode(){
+  syncMax();
+  const g = mode() === "graded";
+  $("#scoreBox").hidden = !g;
+  $("#submitBtn").textContent = g ? "حفظ الدرجة" : "إضافة الامتحان";
+  $("#dateLabel").textContent = g ? "تاريخ الامتحان (اختياري)" : "تاريخ الامتحان";
+  $("#modeHint").textContent = g ? "اكتب درجتك، والدرجة الكاملة تنحط حسب نوع الامتحان." : `للامتحان اللي لسه ما صار، ما تحتاج درجة. بعد ما يصير اضغط "أدخل الدرجة" من القائمة.`;
+  $("#msg").hidden = true;
+}
+form.addEventListener("change", ev => { if (ev.target.name === "mode") syncMode(); if (ev.target.name === "type") syncMax(); });
+
+form.addEventListener("submit", ev => {
+  ev.preventDefault();
+  const f = new FormData(form), msg = $("#msg"), g = mode() === "graded";
+  const date = f.get("date");
+  let score = null, max = TYPES[f.get("type")] || 100;
+  msg.hidden = true;
+  if (g) {
+    score = parseFloat(f.get("score")); max = parseFloat(f.get("max"));
+    if (isNaN(score)) { msg.textContent = "اكتب الدرجة اللي حصلت عليها."; msg.hidden = false; return; }
+    if (!(max > 0) || score < 0 || score > max) { msg.textContent = "الدرجة لازم تكون بين 0 والدرجة الكاملة."; msg.hidden = false; return; }
+  } else if (!date) { msg.textContent = "اختار تاريخ الامتحان."; msg.hidden = false; return; }
+  exams.push({ id: uid(), subject: f.get("subject"), type: f.get("type"), date: date || todayStr(), score, max });
+  pending = null; save(); form.reset(); syncMode(); render();
+});
+
+syncMode();
+render();
+
+// تثبيت التطبيق + العمل بدون إنترنت
+let dip = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); dip = e; $("#inst").hidden = false; });
+$("#inst").addEventListener("click", async () => { if (!dip) return; dip.prompt(); await dip.userChoice; dip = null; $("#inst").hidden = true; });
+window.addEventListener("appinstalled", () => { $("#inst").hidden = true; });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
